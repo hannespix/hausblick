@@ -129,3 +129,4 @@ summary::before{content:"";width:9px;height:9px;border-right:2.5px solid;border-
 @media(min-width:560px) and (max-width:980px){#nl{grid-template-columns:1fr 1fr}#nav hr{grid-column:1/-1}}
 /* Selbst betreiben */
 a.b{text-decoration:none;display:inline-flex;align-items:center}#modus .reihe{gap:8px}#modus .b.g{background:none;color:#1d1800;border-color:#1d1800}
+.schritte{margin:0;padding-left:1.3em;display:grid;gap:10px}ul.li.aus2>li{grid-template-columns:minmax(0,1fr) auto}

@@ -3,7 +3,7 @@
 los() {
   set -e
   ziel="$HOME/Hausblick"; netz="https://hannespix.github.io/hausblick/"; PATH="$PATH:/usr/local/bin:/opt/homebrew/bin"; node=node
-  if ! node -e "process.exit(+process.versions.node.split('.')[0]<20)" >/dev/null 2>&1; then
+  if ! node -e "require('node:sqlite')" >/dev/null 2>&1; then
     node="$ziel/node/node"
     if [ ! -x "$node" ]; then
       case "$(uname -s)-$(uname -m)" in
@@ -22,7 +22,7 @@ los() {
     fi
   fi
   case "$0" in
-    *"Hausblick starten"*) hier=$(cd "$(dirname "$0")" && pwd); if [ -f "$hier/programm/mcp/bruecke.mjs" ]; then exec "$node" "$hier/programm/mcp/bruecke.mjs"; fi ;;
+    *"Hausblick starten"*) hier=$(cd "$(dirname "$0")" && pwd); if [ -f "$hier/programm/mcp/bruecke.mjs" ]; then exec "$node" --disable-warning=ExperimentalWarning "$hier/programm/mcp/bruecke.mjs"; fi ;;
   esac
   mkdir -p "$ziel"; curl -fsSL "${HAUSBLICK_QUELLE:-$netz}hausblick.mjs" -o "$ziel/einrichten.mjs"
   exec "$node" "$ziel/einrichten.mjs"

@@ -14,10 +14,10 @@ Das Fenster dahinter offen lassen, solange Sie arbeiten. Schließen beendet es.
 
 DATEN
 Alles liegt in Ihrem Benutzerordner unter Hausblick/daten:
-  bestand.json   Ihr Bestand
+  hausblick.db   Ihr Bestand (SQLite-Datenbank)
   belege         Fotos und PDF
   sicherungen    der Stand vor der ersten Änderung jedes Tages (die letzten 60)
-Kopieren Sie den Ordner "daten" regelmäßig auf ein zweites Laufwerk.
+Schließen Sie Hausblick und kopieren Sie den Ordner "daten" regelmäßig auf ein zweites Laufwerk.
 Einen alten Stand holen Sie zurück unter Verwaltung, "Sicherung einspielen".
 Die Dateien sind nicht verschlüsselt. Schützen Sie den Rechner mit einem
 Kennwort und BitLocker oder FileVault, und nutzen Sie ihn nicht gemeinsam.

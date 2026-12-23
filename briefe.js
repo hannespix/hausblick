@@ -1,6 +1,6 @@
 // Brieftexte. Jeder Brief besteht aus Absätzen {p} und Tabellen {t}, die vor dem Versand bearbeitbar bleiben.
 (function () {
-const H = window.HV, eur = x => (+x || 0).toLocaleString('de-DE', { style: 'currency', currency: 'EUR' }), tag = s => s ? s.split('-').reverse().join('.') : '__.__.____';
+const H = window.HV, EUR = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }), eur = x => EUR.format(+x || 0), tag = s => s ? s.split('-').reverse().join('.') : '__.__.____';
 const mon = ym => new Date(+ym.slice(0, 4), +ym.slice(5, 7) - 1, 1).toLocaleDateString('de-DE', { month: 'long', year: 'numeric' }), z1 = x => x.toLocaleString('de-DE', { maximumFractionDigits: 1 });
 const gruss = D => ({ p: 'Mit freundlichen Grüßen\n\n\n' + D.setup.name });
 const ort = (D, v) => { const e = D.einheiten.find(e => e.id === v.einheit), o = D.objekte.find(o => o.id === e.objekt); return { e, o }; };

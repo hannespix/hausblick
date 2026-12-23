@@ -4,7 +4,7 @@ setlocal
 title Hausblick
 set "ZIEL=%USERPROFILE%\Hausblick"
 set "NODE=node"
-node -e "process.exit(+process.versions.node.split('.')[0]<20)" >nul 2>nul
+node -e "require('node:sqlite')" >nul 2>nul
 if not errorlevel 1 goto programm
 set "NODE=%ZIEL%\node\node.exe"
 if exist "%NODE%" goto programm
@@ -28,7 +28,7 @@ if errorlevel 1 goto fehler
 if errorlevel 1 pause
 goto :eof
 :start
-"%NODE%" "%~dp0programm\mcp\bruecke.mjs"
+"%NODE%" --disable-warning=ExperimentalWarning "%~dp0programm\mcp\bruecke.mjs"
 if errorlevel 1 pause
 goto :eof
 :fehler

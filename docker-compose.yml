@@ -1,0 +1,25 @@
+# Hausblick auf NAS oder Heimserver. Daten liegen im Ordner "ablage" neben dieser Datei.
+# Bei jedem Neustart holt der Container die neueste Fassung. Ohne Internet startet die vorhandene.
+services:
+  hausblick:
+    image: node:24-alpine
+    container_name: hausblick
+    restart: unless-stopped
+    init: true
+    ports:
+      - "8377:8377"
+    environment:
+      TZ: Europe/Berlin
+      HOME: /hausblick
+      # Nur falls KI-Programme per MCP zugreifen sollen: die eigene https-Adresse
+      # HAUSBLICK_ADRESSE: https://hausblick.example
+    volumes:
+      - ./ablage:/hausblick
+    command: ["sh", "-c", "mkdir -p /hausblick/Hausblick; wget -q -T 20 -O /tmp/e.mjs https://hannespix.github.io/hausblick/hausblick.mjs && mv /tmp/e.mjs /hausblick/Hausblick/einrichten.mjs; exec node /hausblick/Hausblick/einrichten.mjs --netz"]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8377/lager/da"]
+      interval: 60s
+      timeout: 5s
+      start_period: 60s
+    security_opt:
+      - no-new-privileges:true

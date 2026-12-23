@@ -25,7 +25,8 @@ function feiertag(s) { // nur bundesweite Feiertage
   return ['01-01', '05-01', '10-03', '12-25', '12-26'].includes(md) || [-2, 1, 39, 50].some(n => plusTage(o, n) === s);
 }
 // dritter Werktag des Monats. Zahlung: Samstag zählt nicht mit. Kündigung: Samstag zählt, außer er wäre der letzte Tag.
-function dritterWerktag(ym, samstagZaehlt) {
+const werktage = new Map(), dritterWerktag = (ym, sam) => { const k = ym + !!sam; let t = werktage.get(k); if (!t) werktage.set(k, t = rechneWerktag(ym, sam)); return t; };
+function rechneWerktag(ym, samstagZaehlt) {
   let n = 0, d = ym + '-01';
   for (;; d = plusTage(d, 1)) {
     const w = dt(d).getDay();
@@ -58,9 +59,16 @@ function soll(v, ym) {
   return { kalt, bk, hk, ges: r2(kalt + bk + hk) };
 }
 const aktiv = (v, tag) => v.beginn <= tag && (!v.ende || v.ende >= tag);
-function konto(v, zahlungen, stand) { // Zahlungen werden der ältesten offenen Forderung zugerechnet
+// Zahlungen je Vertrag und fertige Konten merken, damit große Bestände schnell bleiben. Gilt, solange dieselbe Liste unverändert ist
+const kartei = new WeakMap(), nachVertrag = z => { let k = kartei.get(z); if (!k || k.n !== z.length) { k = { n: z.length, l: new Map(), fertig: new WeakMap() }; for (const x of z) { const a = k.l.get(x.vertrag); a ? a.push(x) : k.l.set(x.vertrag, [x]); } kartei.set(z, k); } return k; };
+const zahlungenVon = (z, id) => nachVertrag(z).l.get(id) || [];
+function konto(v, zahlungen, stand) {
+  const m = nachVertrag(zahlungen).fertig, merkmal = [stand, v.mieten, v.posten, v.beginn, v.ende, v.kontoAb, v.anfangssaldo, v.staffel, v.kalt, v.bk, v.hk]; let l = m.get(v); if (!l) m.set(v, l = []);
+  const da = l.find(x => x.merkmal.every((y, i) => y === merkmal[i])); if (da) return da.k; const k = rechneKonto(v, zahlungen, stand); l.unshift({ merkmal, k }); if (l.length > 16) l.pop(); return k;
+}
+function rechneKonto(v, zahlungen, stand) { // Zahlungen werden der ältesten offenen Forderung zugerechnet
   const von = (v.kontoAb || v.beginn).slice(0, 7), posten = (v.posten || []).filter(p => p.datum <= stand);
-  let geld = summe(zahlungen.filter(z => z.vertrag === v.id && z.datum <= stand), z => z.betrag) + (+v.anfangssaldo || 0) - summe(posten.filter(p => p.betrag < 0), p => p.betrag);
+  let geld = summe(zahlungenVon(zahlungen, v.id).filter(z => z.datum <= stand), z => z.betrag) + (+v.anfangssaldo || 0) - summe(posten.filter(p => p.betrag < 0), p => p.betrag);
   const gezahlt = geld, dran = [];
   for (let ym = von; ym <= stand.slice(0, 7); ym = plusMon(ym, 1)) {
     const s = soll(v, ym); if (!s.ges) continue;
@@ -283,6 +291,6 @@ function ics(F) {
   const t = s => String(s).replace(/[\\;,]/g, '\\$&').replace(/\n/g, '\\n'), z = s => s.replace(/-/g, '');
   return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Hausblick//DE', ...F.flatMap((f, i) => ['BEGIN:VEVENT', `UID:${z(f.datum)}-${i}-${norm(f.titel).replace(/\W/g, '').slice(0, 40)}@hausblick`, 'DTSTAMP:' + new Date().toISOString().replace(/[-:]|\.\d+/g, ''), 'DTSTART;VALUE=DATE:' + z(f.datum), 'SUMMARY:' + t(f.titel), 'DESCRIPTION:' + t(f.text || ''), 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + t(f.titel), 'TRIGGER:-P7D', 'END:VALARM', 'END:VEVENT']), 'END:VCALENDAR', ''].join('\r\n');
 }
-const api = { iso, dt, pad, tage, plusTage, plusMon, plusMonTag, monAbst, monEnde, monTage, r2, summe, ostern, feiertag, dritterWerktag, kuendigungsEnde, miete, soll, aktiv, konto, BASIS, verzugszins, kuendigungsreif, co2Stufe, zeitanteile, SCHLUESSEL, abrechnung, letzteKalt, indexErhoehung, vergleichsErhoehung, radar, abstimmung, ibanOk, zahl, datum, csv, umsaetze, umsatzKey, regelKey, kategorie, KATEGORIEN, zuordnen, bankalles, bankimport, xmlTeile, xmlWert, sepa, ics, norm };
+const api = { iso, dt, pad, tage, plusTage, plusMon, plusMonTag, monAbst, monEnde, monTage, r2, summe, ostern, feiertag, dritterWerktag, kuendigungsEnde, miete, soll, aktiv, konto, zahlungenVon, BASIS, verzugszins, kuendigungsreif, co2Stufe, zeitanteile, SCHLUESSEL, abrechnung, letzteKalt, indexErhoehung, vergleichsErhoehung, radar, abstimmung, ibanOk, zahl, datum, csv, umsaetze, umsatzKey, regelKey, kategorie, KATEGORIEN, zuordnen, bankalles, bankimport, xmlTeile, xmlWert, sepa, ics, norm };
 if (typeof module !== 'undefined') module.exports = api; else root.HV = api;
 })(this);
