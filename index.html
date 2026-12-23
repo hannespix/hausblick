@@ -2,14 +2,17 @@
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Hausblick Hausverwaltung</title>
 <meta name="claude:search" content="Hausverwaltungssoftware auf Deutsch: Häuser grafisch nachbauen, Fenster zeigen Miete und Rückstand. Mietkonten, Kontoauszug, Belege, Betriebskosten, Mieterhöhung, Post über Gmail, Umfragen, WEG mit Themensammlung, Abstimmung, Protokoll, Wirtschaftsplan und Jahresabrechnung. Startet mit Musterbestand, eigene Daten werden gespeichert. Property management, landlord, HOA voting.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="schriften.css">
 <link rel="stylesheet" href="style.css">
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <meta name="robots" content="noindex">
 <script>
-// Eigenständige Webseite: Dateien speichert der Browser selbst, der Bestand bleibt im Arbeitsspeicher.
+// Eigenständige Webseite: online bleibt der Bestand im Arbeitsspeicher, auf dem eigenen Rechner speichert ihn mcp/lager.mjs.
 window.HAUSBLICK_WEB=true;
-window.claude={use:async n=>n==='downloads'?{save:async({filename,data})=>{const u=URL.createObjectURL(data instanceof Blob?data:new Blob([data])),a=document.createElement('a');a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),9000)}}:null};
+</script>
+<script>
+if(window.HAUSBLICK_LOKAL)document.write('<script src="lager.js"><\/script>');
+window.claude={use:async n=>n==='downloads'?{save:async({filename,data})=>{const u=URL.createObjectURL(data instanceof Blob?data:new Blob([data])),a=document.createElement('a');a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),9000)}}:window.HBLager?.[n]||null};
 </script>
 </head><body>
 <div id="app"><nav id="nav" aria-label="Hauptnavigation"></nav><div><div id="modus"></div><main id="main"><div class="in"><h1>Hausblick</h1><p>Bestand wird geladen …</p></div></main></div></div>
@@ -27,6 +30,7 @@ window.claude={use:async n=>n==='downloads'?{save:async({filename,data})=>{const
 <script src="belege.js"></script>
 <script src="schnell.js"></script>
 <script src="bauen.js"></script>
+<script src="betrieb.js"></script>
 <script src="ki.js"></script>
 <script>HB.start()</script>
 </body></html>
