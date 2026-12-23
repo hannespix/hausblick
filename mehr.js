@@ -112,6 +112,6 @@ function schnellLesen(text, D) { // findet Person, Haus, Betrag und Rest des Sat
   const m = text.match(/(?:^|\s)(\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*(?:€|euro|eur)?(?=\s|$)/i), best = leute[0], sicher = best && best.p >= 6 && (!leute[1] || leute[1].p < best.p) ? best : null; let rest = roh; if (sicher) { const nn = umlaut(sicher.v.mieter).split(/[\s,&.]+/); rest = roh.filter(w => { const u = umlaut(w); return !(u.length > 2 && nn.some(n => n.startsWith(u)) || u === 'familie'); }); }
   const satz = rest.join(' ').trim(), betrag = m && !fall(satz)[2] ? H.zahl(m[1]) : 0; return { leute, sicher, betrag: betrag > 0 ? betrag : 0, rest: betrag ? '' : satz, fall: satz && !betrag ? fall(satz) : null };
 }
-const api = { FAELLE, fall, firmaFuer, schnellLesen, verteile, wegPlan, wegAbrechnung, teilnehmer, rundeErgebnis, ohneZitat, antwortLesen, zaehlerLesen, ablesung, erechnung, sha, kanon, versiegeln, journalPruefen, girocode, luecken };
+const api = { FAELLE, umlaut, fall, firmaFuer, schnellLesen, verteile, wegPlan, wegAbrechnung, teilnehmer, rundeErgebnis, ohneZitat, antwortLesen, zaehlerLesen, ablesung, erechnung, sha, kanon, versiegeln, journalPruefen, girocode, luecken };
 if (typeof module !== 'undefined') module.exports = Object.assign(H, api); else Object.assign(root.HV, api);
 })(this);

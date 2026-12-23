@@ -30,6 +30,14 @@ Der Start richtet `~/Hausblick` ein, lädt bei Bedarf Node.js von nodejs.org (mi
 
 Diese Fassung ist für einen Rechner und eine Person gedacht. Der Server ist nur auf diesem Rechner erreichbar, die Daten sind nicht verschlüsselt. Ohne Gewähr.
 
+## Daten übernehmen
+
+Unter „Verwaltung“ liest Hausblick Firebird-Datenbanken (2.5 bis 5, etwa von WinCASA), Excel und CSV direkt im Browser. Tabellen und Spalten werden erkannt und lassen sich vor dem Übernehmen ändern. Datensicherungen mit Kennwort werden nicht geöffnet.
+
+## E-Mail
+
+Auf dem eigenen Rechner und dem NAS verbindet sich Hausblick unter „Post“ per IMAP und SMTP mit dem eigenen Postfach, immer verschlüsselt. Das Kennwort geht nicht an den Browser zurück, steht aber unverschlüsselt in `postfach.json` im Datenordner. Microsoft-Postfächer erlauben diese Anmeldung nicht mehr.
+
 ## KI
 
 Unter „Assistent“ wählbar: Ollama, LM Studio, OpenRouter (Anmeldung per OAuth) oder jede Schnittstelle nach dem Muster von OpenAI. Schlüssel bleiben nur im Arbeitsspeicher der Seite.
@@ -40,6 +48,6 @@ Schalter für `mcp/bruecke.mjs`: `--port 8378`, `--daten <Ordner>`, `--netz` (im
 
 ## Entwicklung
 
-Kein Build-Schritt für die Seite, die Reihenfolge der Skripte steht in `index.html`. Rechenkern: `core.js` und `mehr.js`. Speicher (SQLite, in Node.js enthalten): `lager.js` und `mcp/lager.mjs`. Anmeldung: `mcp/konten.mjs`. `dateien.json` und `download/Hausblick.zip` müssen nach jeder Änderung neu erzeugt werden. Fremde Bibliotheken und Schriften mit Lizenzen: `vendor/`, `schriften/`.
+Kein Build-Schritt für die Seite, die Reihenfolge der Skripte steht in `index.html`. Rechenkern: `core.js` und `mehr.js`. Speicher (SQLite, in Node.js enthalten): `lager.js` und `mcp/lager.mjs`. Anmeldung: `mcp/konten.mjs`. Postfach: `mcp/post.mjs`. Datenübernahme: `firebird.js`, `tabellen.js`. Prüfungen: `pruefen.js`. `dateien.json` und `download/Hausblick.zip` müssen nach jeder Änderung neu erzeugt werden. Fremde Bibliotheken und Schriften mit Lizenzen: `vendor/`, `schriften/`.
 
     npm test

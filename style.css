@@ -79,7 +79,7 @@ summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:
 /* Navigation, Umschalter */
 #nav hr{width:calc(100% - 24px);border:0;border-top:1px solid #ffffff40;margin:9px 12px;flex:none}
 .seg{max-width:100%;overflow-x:auto;justify-self:start}.seg button{white-space:nowrap;flex:none}.topseg button{max-width:260px;overflow:hidden;text-overflow:ellipsis}
-label:not(.b):not(.ck):not(.lk):not(.ablage):not(.email){display:grid;gap:5px;font-weight:500;align-content:start}
+label:not(.b):not(.ck):not(.lk):not(.ablage):not(.email):not(.uzone){display:grid;gap:5px;font-weight:500;align-content:start}
 label.ck{display:flex;gap:12px;align-items:center;min-height:44px}.fd.drei{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
 /* Post */
 .post{display:grid;gap:14px;max-width:860px}.brief{border:1px solid var(--lin);border-radius:8px;padding:16px;display:grid;gap:8px;color:var(--mut)}.brief.neu{background:var(--soft);border-color:transparent;color:var(--ink)}.brief .kurz{white-space:pre-line;margin:0;display:-webkit-box;-webkit-line-clamp:7;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}.getan{color:var(--gut);font-weight:600}.antw textarea{min-height:150px;background:var(--bg)}
@@ -130,3 +130,17 @@ summary::before{content:"";width:9px;height:9px;border-right:2.5px solid;border-
 /* Selbst betreiben */
 a.b{text-decoration:none;display:inline-flex;align-items:center}#modus .reihe{gap:8px}#modus .b.g{background:none;color:#1d1800;border-color:#1d1800}
 .schritte{margin:0;padding-left:1.3em;display:grid;gap:10px}ul.li.aus2>li{grid-template-columns:minmax(0,1fr) auto}
+/* Vorgangsakte, Vermietung, Auswertung, Umzug */
+.akt{border-top:1px solid var(--lin);padding-top:14px;gap:10px}
+.ang{border:1px solid var(--lin);border-radius:8px;padding:12px 14px;display:grid;gap:8px}.ang p{margin:0}.ang.da{border-color:var(--gut);box-shadow:inset 4px 0 0 var(--gut)}.angl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:12px}.aus3{opacity:.72}
+.fund{display:grid;grid-template-columns:auto 1.4fr 1fr;gap:10px;align-items:center}
+.urteil{list-style:none;margin:0;padding:0;display:grid;gap:6px}.urteil li{padding:7px 12px;border-left:4px solid var(--lin);background:var(--soft);border-radius:0 6px 6px 0}.urteil .g1{border-color:#d9a400}.urteil .g2{border-color:var(--rot)}
+.auff li.g2 b{color:var(--rot)}ul.auff>li{grid-template-columns:1fr auto}.wechsel{border:1px solid var(--lin);border-radius:8px;padding:4px 16px}ul.liste>li{grid-template-columns:auto 1fr auto;align-items:center}
+.klasse{font:700 26px/1 "Barlow Condensed","Arial Narrow",sans-serif;padding:8px 14px;border-radius:6px;color:#fff;background:#0b6b45}.klasse.kC,.klasse.kD{background:#ffd75e;color:#1d1800}.klasse.kE,.klasse.kF{background:#b45309}.klasse.kG,.klasse.kH{background:#c3210f}
+.skala{height:14px;border-radius:7px;background:linear-gradient(90deg,#0b8a4f 0 25%,#c5cf3a 38%,#ffd75e 48%,#e88b2d 65%,#c3210f 90%);position:relative}.skala i{position:absolute;top:-5px;width:6px;height:24px;border-radius:3px;background:var(--ink);box-shadow:0 0 0 2px var(--bg)}
+.bvor{max-height:none}.galerie2{display:flex;flex-wrap:wrap;gap:10px}.galerie2:empty{display:none}.galerie2 figure{margin:0;position:relative}.galerie2 img{height:104px;border-radius:6px;display:block}.galerie2 .zu{position:absolute;top:0;right:0;background:var(--bg)}
+label.uzone{display:grid;gap:4px;justify-items:center;text-align:center;padding:38px 18px;border:2px dashed light-dark(#9fb0dc,#4a5c94);border-radius:10px;background:var(--soft);cursor:pointer}.uzone b{font-size:19px}.uzone.ueber{border-color:var(--blau2);background:light-dark(#e2e9fb,#1d2847)}
+.lauf{height:6px;border-radius:3px;background:var(--soft);overflow:hidden}.lauf i{display:block;height:100%;width:35%;background:var(--blau2);animation:lauf 1.1s ease-in-out infinite alternate}@keyframes lauf{to{margin-left:65%}}@media(prefers-reduced-motion:reduce){.lauf i{animation:none;width:100%}}
+@media(max-width:640px){.fund{grid-template-columns:auto 1fr}.fund>:nth-child(3){grid-column:2}ul.auff>li,ul.liste>li{grid-template-columns:auto 1fr}ul.auff>li{grid-template-columns:1fr}ul.liste>li>.b{grid-column:2;justify-self:start}}
+label.b{display:inline-flex;align-items:center}
+@media(max-width:700px){ul.li.auff>li{grid-template-columns:minmax(0,1fr)}ul.li.auff>li>*{grid-column:1}.karte .zw>.tag{padding-left:0}#main .seg [aria-pressed=true]{scroll-margin:40px}}

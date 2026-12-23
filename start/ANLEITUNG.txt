@@ -27,8 +27,14 @@ Hausblick schließen, neue ZIP laden und diesen Ordner ersetzen.
 Ihre Daten liegen getrennt davon und bleiben erhalten.
 
 E-MAIL
-Einzelne Nachrichten öffnen sich in Ihrem Mailprogramm. Automatisches Senden
-und Abholen gibt es hier nicht.
+Unter "Post" das eigene Postfach verbinden, zum Beispiel GMX, WEB.DE,
+T-Online, Strato, IONOS oder Gmail. Das Kennwort steht danach lesbar in
+daten/postfach.json auf diesem Rechner. Ohne Postfach öffnen sich Nachrichten
+einzeln in Ihrem Mailprogramm.
+
+DATEN ÜBERNEHMEN
+Unter "Verwaltung" eine WinCASA-Datenbank (WINCASA2020.FDB oder WINCASA.FDB),
+eine Excel-Datei oder eine CSV-Liste auswählen. Sie wird nur gelesen.
 
 ENTFERNEN
 Diesen Ordner löschen. Der Ordner Hausblick im Benutzerordner enthält Ihre
