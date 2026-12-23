@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hausblick Hausverwaltung</title>
+<meta name="claude:search" content="Hausverwaltungssoftware auf Deutsch: Häuser grafisch nachbauen, Fenster zeigen Miete und Rückstand. Mietkonten, Kontoauszug, Belege, Betriebskosten, Mieterhöhung, Post über Gmail, Umfragen, WEG mit Themensammlung, Abstimmung, Protokoll, Wirtschaftsplan und Jahresabrechnung. Startet mit Musterbestand, eigene Daten werden gespeichert. Property management, landlord, HOA voting.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<meta name="robots" content="noindex">
+<script>
+// Eigenständige Testseite: Dateien speichert der Browser selbst, alles andere bleibt im Arbeitsspeicher.
+window.claude={use:async n=>n==='downloads'?{save:async({filename,data})=>{const u=URL.createObjectURL(data instanceof Blob?data:new Blob([data])),a=document.createElement('a');a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),9000)}}:null};
+</script>
+</head><body>
+<div id="app"><nav id="nav" aria-label="Hauptnavigation"></nav><div><div id="modus"></div><main id="main"><div class="in"><h1>Hausblick</h1><p>Bestand wird geladen …</p></div></main></div></div>
+<dialog id="dlg" aria-label="Details"></dialog><dialog id="bau" aria-label="Haus bauen"></dialog><dialog id="pal" aria-label="Suche"></dialog><div id="toast" role="status" popover="manual"></div>
+<script src="core.js"></script>
+<script src="mehr.js"></script>
+<script src="demo.js"></script>
+<script src="szene.js"></script>
+<script src="briefe.js"></script>
+<script src="portal/portal.js"></script>
+<script src="app.js"></script>
+<script src="druck.js"></script>
+<script src="post.js"></script>
+<script src="runden.js"></script>
+<script src="belege.js"></script>
+<script src="schnell.js"></script>
+<script src="bauen.js"></script>
+<script>HB.start()</script>
+</body></html>

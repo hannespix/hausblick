@@ -1,0 +1,24 @@
+const t=require('node:test'),a=require('node:assert/strict'),H=require('../mehr.js'),M=require('../demo.js');
+const near=(x,y,e=.02)=>a.ok(Math.abs(x-y)<=e,`${x} != ${y}`);
+t('Kalender',()=>{a.equal(H.ostern(2026),'2026-04-05');a.equal(H.dritterWerktag('2026-05'),'2026-05-06');a.equal(H.dritterWerktag('2027-01'),'2027-01-06');a.equal(H.plusMonTag('2026-01-31',1),'2026-02-28');});
+t('Kündigungsfrist § 573c',()=>{a.equal(H.kuendigungsEnde('2026-12-03','2025-01-01'),'2027-02-28');a.equal(H.kuendigungsEnde('2026-12-23','2025-01-01'),'2027-03-31');a.equal(H.kuendigungsEnde('2026-12-23','2016-01-01',true),'2027-09-30');a.equal(H.kuendigungsEnde('2026-12-23','2020-01-01',true),'2027-06-30');});
+const v={id:'x',beginn:'2026-01-16',ende:null,mieten:[{ab:'2026-01-16',kalt:500,bk:100,hk:100},{ab:'2026-06-01',kalt:550,bk:100,hk:100}]};
+t('Mietkonto',()=>{near(H.soll(v,'2026-01').kalt,500*16/31);a.equal(H.soll(v,'2026-05').ges,700);a.equal(H.soll(v,'2026-06').ges,750);
+ const k=H.konto({...v,beginn:'2026-02-01'},[{vertrag:'x',datum:'2026-02-02',betrag:700},{vertrag:'x',datum:'2026-03-02',betrag:300}],'2026-04-20');a.equal(k.offen,1100);a.deepEqual(k.monate.map(m=>m.offen),[0,400,700]);a.ok(H.kuendigungsreif(k));});
+t('noch nicht fällige Miete zählt nicht',()=>{const k=H.konto({...v,beginn:'2026-12-01'},[],'2026-12-02');a.equal(k.offen,0);});
+t('Verzugszins über Zinswechsel',()=>{near(H.verzugszins(1000,'2026-05-31','2026-07-31'),1000*(.0627*30+.0652*31)/365);a.equal(H.verzugszins(1000,'2026-05-31','2026-05-31'),0);});
+t('CO2-Stufen',()=>{for(const[k,p]of[[11.9,0],[12,10],[21.9,20],[36.9,50],[37,60],[51.9,80],[52,95]])a.equal(H.co2Stufe(k).vermieter,p);});
+t('Zeitanteile',()=>{const z=H.zeitanteile({beginn:'2025-01-01',ende:'2025-06-30'},2025);near(z.tag,181/365,1e-9);near(z.grad,.58333,1e-4);near(H.zeitanteile({beginn:'2020-01-01'},2024).grad,1,1e-9);});
+const D=M.musterbestand('2026-12-23',H);
+t('Abrechnung geht auf: Mieter + Leerstand + CO2 = Umlage',()=>{for(const o of['o1','o2','o3'])for(const j of[2025,2026]){const r=H.abrechnung(D,o,j);near(H.summe(r.mieter,p=>p.summe)+r.leer+r.co2Vermieter,r.umlage,1.5);a.equal(r.hinweise.length,0);console.log(o,j,'nach',r.nach,'gut',r.gut,'leer',r.leer,'co2',r.co2.kgm2.toFixed(1),r.co2.vermieter+'%',r.mieter.map(p=>p.ergebnis).join(' '));}});
+t('Erhöhungen',()=>{const i=H.indexErhoehung({mieten:[{ab:'2024-12-01',kalt:1000,bk:0,hk:0}],indexStand:115,indexMonat:'2024-11'},125.9,'2026-11','2026-12-23',true);near(i.neu,1094.78);a.equal(i.ab,'2027-02-01');a.ok(i.daempfung.neu<i.neu);
+ const x=H.vergleichsErhoehung({beginn:'2020-01-01',mieten:[{ab:'2020-01-01',kalt:500}]},{vergleich:10,flaeche:60},{kappung:15},'2026-12-23');a.equal(x.neu,575);a.equal(x.ab,'2027-03-01');a.equal(x.grenze,'Kappungsgrenze');});
+t('IBAN, CSV, Bank',()=>{a.ok(H.ibanOk('DE89 3704 0044 0532 0130 00'));a.ok(!H.ibanOk('DE88370400440532013000'));a.ok(D.vertraege.every(v=>H.ibanOk(v.iban)));a.equal(H.zahl('1.234,50 €'),1234.5);a.equal(H.zahl('1,234.50'),1234.5);a.equal(H.zahl('-20,00'),-20);
+ const b=H.bankimport(M.musterbank(D,H,'2026-12-23'),D,'2026-12-23');a.equal(b.length,3);a.ok(b[0].sicher>80&&b[1].vertrag&&!b[2].vertrag);});
+t('Abstimmung',()=>{const e=D.einheiten.filter(e=>e.objekt==='o4');a.equal(H.summe(e,x=>x.mea),1000);const s=Object.fromEntries(e.map(x=>[x.id,x.eigentuemer.includes('Weiss')?'nein':'ja']));a.deepEqual([H.abstimmung(e,s,'kopf').ja,H.abstimmung(e,s,'kopf').nein,H.abstimmung(e,s,'mea').nein],[4,1,320]);a.equal(H.abstimmung(e,{w0:'ja',w1:'nein'},'objekt').angenommen,false);});
+t('Radar',()=>{const F=H.radar(D,'2026-12-23',{stand:125.9,monat:'2026-11'});F.forEach(f=>console.log(f.datum,f.titel,'|',f.text,f.geld??''));a.ok(F.some(f=>f.art==='abrechnung'&&f.tage===8));});
+t('anderer Tag: Januar',()=>{for(const h of['2027-01-01','2027-03-31','2028-02-29']){const d=M.musterbestand(h,H);H.radar(d,h,{stand:125.9,monat:'2026-11'});}});
+t('SEPA wohlgeformt',()=>{const x=H.sepa([{ref:'R1',betrag:100,mandat:'M1',mandatDatum:'2020-01-01',name:'Müller & Söhne',iban:D.vertraege[0].iban,zweck:'Miete'}],D.setup,'2027-01-06','2026-12-23T10:00:00');require('fs').writeFileSync(require('os').tmpdir()+'/s.xml',x);a.ok(x.includes('Mueller'));});
+t('Schlüssel nennt Gesamt und Anteil',()=>{const p=H.abrechnung(D,'o1',2025).mieter[1];for(const z of p.zeilen)a.match(z.basis,/von/);console.log(p.zeilen.map(z=>z.basis).join(' | '));});
+
+t('Zahlen auf Deutsch',()=>{for(const [t,x] of [['1.050',1050],['1.234,56',1234.56],['56,125',56.125],['1,234.56',1234.56],['1234.56',1234.56],['-12,5 €',-12.5],['1.234.567',1234567],['62.5',62.5]])a.equal(H.zahl(t),x,t)});
