@@ -115,3 +115,6 @@ ul.li.aus>li{grid-template-columns:22px minmax(0,1fr) auto}
 #sform .zw:first-child,#dlg .haus>.zw:first-child{flex-wrap:nowrap;align-items:flex-start}#sform h2{min-width:0}.leute{grid-auto-rows:max-content}.leute button{height:auto;gap:2px}
 summary::before{content:"";width:9px;height:9px;border-right:2.5px solid;border-bottom:2.5px solid;transform:rotate(-45deg);margin:0 12px 0 3px;flex:none;transition:transform .15s}details[open]>summary::before{transform:rotate(45deg)}summary::-webkit-details-marker{display:none}
 @media(max-width:480px){.tel h1{font-size:25px}}
+/* KI und Brücke */
+.ki>summary{font-size:19px}.ki[open]>summary{margin-bottom:12px}.code{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.code code{flex:1 1 260px;background:var(--bg);border:1px solid var(--lin);border-radius:6px;padding:11px 12px;font-size:15px;overflow-wrap:anywhere}
+.erlaubnis{max-width:560px;border:0;border-radius:10px;padding:24px;background:var(--bg);color:var(--ink)}.erlaubnis::backdrop{background:#0b1330b0}.erlaubnis .gross{font-size:56px;line-height:1}

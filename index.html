@@ -7,7 +7,8 @@
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <meta name="robots" content="noindex">
 <script>
-// Eigenständige Testseite: Dateien speichert der Browser selbst, alles andere bleibt im Arbeitsspeicher.
+// Eigenständige Webseite: Dateien speichert der Browser selbst, der Bestand bleibt im Arbeitsspeicher.
+window.HAUSBLICK_WEB=true;
 window.claude={use:async n=>n==='downloads'?{save:async({filename,data})=>{const u=URL.createObjectURL(data instanceof Blob?data:new Blob([data])),a=document.createElement('a');a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),9000)}}:null};
 </script>
 </head><body>
@@ -26,5 +27,6 @@ window.claude={use:async n=>n==='downloads'?{save:async({filename,data})=>{const
 <script src="belege.js"></script>
 <script src="schnell.js"></script>
 <script src="bauen.js"></script>
+<script src="ki.js"></script>
 <script>HB.start()</script>
 </body></html>

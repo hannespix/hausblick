@@ -1,0 +1,9 @@
+{
+  "name": "hausblick",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Hausblick Hausverwaltung mit lokaler MCP-Brücke",
+  "bin": { "hausblick": "mcp/bruecke.mjs" },
+  "engines": { "node": ">=18.17" },
+  "scripts": { "start": "node mcp/bruecke.mjs", "test": "node --test test/*.test.js test/*.test.mjs" }
+}
