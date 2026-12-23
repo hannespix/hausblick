@@ -27,7 +27,8 @@ jobs:
           if (-not $r.hausblick) { exit 1 }
           $h = @{ Origin = 'http://127.0.0.1:8377' }
           Invoke-RestMethod http://127.0.0.1:8377/lager/setze -Method Post -Headers $h -ContentType 'application/json' -Body '{"p":"hv/bestand","d":{"name":"Test"}}'
-          Get-Content "$env:USERPROFILE\Hausblick\daten\bestand.json"
+          $j = Invoke-RestMethod http://127.0.0.1:8377/lager/seit -Method Post -Headers $h -ContentType 'application/json' -Body '{}'
+          if ($j.docs.'hv/bestand'.name -ne 'Test') { exit 1 }
           taskkill /T /F /PID $p.Id
           exit 0
   mac-und-linux:
@@ -44,7 +45,7 @@ jobs:
           pkill -f programm/mcp/bruecke.mjs; sleep 1
           (PATH="$RUNNER_TEMP/ohne:$PATH" ~/Hausblick/Hausblick\ starten.* > log2.txt 2>&1 &)
           da || { cat log2.txt; exit 1; }
-          curl -fs -X POST -H 'Origin: http://127.0.0.1:8377' -d '{"p":"hv/bestand","d":{"name":"Test"}}' http://127.0.0.1:8377/lager/setze; cat ~/Hausblick/daten/bestand.json
+          curl -fs -X POST -H 'Origin: http://127.0.0.1:8377' -d '{"p":"hv/bestand","d":{"name":"Test"}}' http://127.0.0.1:8377/lager/setze; curl -fs -X POST -H 'Origin: http://127.0.0.1:8377' -d '{}' http://127.0.0.1:8377/lager/seit | grep Test
   nas:
     runs-on: ubuntu-latest
     timeout-minutes: 6
