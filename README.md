@@ -6,7 +6,7 @@ Hausverwaltung im Browser. Zum Ausprobieren mit erfundenem Musterbestand: https:
 
     mkdir -p hausblick && cd hausblick && curl -fsSL https://hannespix.github.io/hausblick/docker-compose.yml -o docker-compose.yml && docker compose up -d
 
-Synology und QNAP können die Datei [docker-compose.yml](https://hannespix.github.io/hausblick/docker-compose.yml) auch über ihre Oberfläche einlesen. Danach `http://Adresse-des-NAS:8377` öffnen und innerhalb von 30 Minuten den ersten Zugang anlegen. Alle Daten liegen im Ordner `ablage`. Ein Neustart des Containers holt die neueste Fassung.
+Synology und QNAP können die Datei [docker-compose.yml](https://hannespix.github.io/hausblick/docker-compose.yml) auch über ihre Oberfläche einlesen. Danach `http://Adresse-des-NAS:8377` öffnen und innerhalb von 30 Minuten den ersten Zugang anlegen. Alle Daten liegen im Ordner `Hausblick` neben der Datei. Ein Neustart des Containers holt die neueste Fassung.
 
 Von unterwegs per VPN (WireGuard, Tailscale), nicht über eine Portfreigabe. Für https einen Reverse-Proxy davor setzen, der den Host-Kopf unverändert weitergibt.
 
