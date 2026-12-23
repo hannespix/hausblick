@@ -45,3 +45,20 @@ jobs:
           (PATH="$RUNNER_TEMP/ohne:$PATH" ~/Hausblick/Hausblick\ starten.* > log2.txt 2>&1 &)
           da || { cat log2.txt; exit 1; }
           curl -fs -X POST -H 'Origin: http://127.0.0.1:8377' -d '{"p":"hv/bestand","d":{"name":"Test"}}' http://127.0.0.1:8377/lager/setze; cat ~/Hausblick/daten/bestand.json
+  nas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - shell: bash
+        run: |
+          mkdir -p hausblick && cd hausblick && curl -fsSL https://hannespix.github.io/hausblick/docker-compose.yml -o docker-compose.yml && docker compose up -d
+          U="http://$(hostname -I | cut -d' ' -f1):8377"
+          da() { for i in $(seq 90); do curl -fs $U/lager/da && return 0; sleep 1; done; docker compose logs; return 1; }
+          da; docker compose logs
+          test "$(curl -s -o /dev/null -w '%{http_code}' $U/app.js)" = 401
+          curl -fs -c c.txt -X POST -H "Origin: $U" -d '{"erste":true,"name":"Test","kennwort":"nur fuer den Test"}' $U/anmelden
+          curl -fs -b c.txt -X POST -H "Origin: $U" -d '{"p":"hv/bestand","d":{"name":"bleibt"}}' $U/lager/setze
+          time docker compose restart; da
+          curl -fs -b c.txt -X POST -H "Origin: $U" -d '{}' $U/lager/seit | grep bleibt
+          sleep 62; docker compose ps; docker compose ps | grep -q healthy
+          sudo ls -laR ablage/Hausblick/daten | head -20
