@@ -62,4 +62,4 @@ jobs:
           time docker compose restart; da
           curl -fs -b c.txt -X POST -H "Origin: $U" -d '{}' $U/lager/seit | grep bleibt
           sleep 62; docker compose ps; docker compose ps | grep -q healthy
-          sudo ls -laR ablage/Hausblick/daten | head -20
+          sudo ls -laR Hausblick/daten | head -20
