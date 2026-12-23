@@ -1,0 +1,47 @@
+# Führt die veröffentlichten Startzeilen auf echten Windows-, Mac- und Linux-Rechnern aus.
+name: Starttest
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/starttest.yml']
+permissions: {}
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 6
+    strategy: { fail-fast: false, matrix: { node: [ohne, mit] } }
+    steps:
+      - shell: powershell
+        run: |
+          if ('${{ matrix.node }}' -eq 'ohne') { $env:PATH = 'C:\Windows\System32;C:\Windows' }
+          $p = Start-Process cmd -ArgumentList '/k "cd /d %USERPROFILE% && curl -fsSL https://hannespix.github.io/hausblick/start.cmd -o hausblick.cmd && hausblick.cmd > log.txt 2>&1"' -PassThru
+          foreach ($i in 1..90) { try { $r = Invoke-RestMethod http://127.0.0.1:8377/lager/da; break } catch { Start-Sleep 1 } }
+          Get-Content "$env:USERPROFILE\log.txt" -Encoding UTF8
+          if (-not $r.hausblick) { exit 1 }
+          taskkill /T /F /PID $p.Id
+          Start-Sleep 2
+          $s = "$env:USERPROFILE\Hausblick\Hausblick starten.cmd"
+          Get-ChildItem "$env:USERPROFILE\Hausblick"
+          $r = $null; $p = Start-Process $s -PassThru
+          foreach ($i in 1..30) { try { $r = Invoke-RestMethod http://127.0.0.1:8377/lager/da; break } catch { Start-Sleep 1 } }
+          if (-not $r.hausblick) { exit 1 }
+          $h = @{ Origin = 'http://127.0.0.1:8377' }
+          Invoke-RestMethod http://127.0.0.1:8377/lager/setze -Method Post -Headers $h -ContentType 'application/json' -Body '{"p":"hv/bestand","d":{"name":"Test"}}'
+          Get-Content "$env:USERPROFILE\Hausblick\daten\bestand.json"
+          taskkill /T /F /PID $p.Id
+          exit 0
+  mac-und-linux:
+    strategy: { fail-fast: false, matrix: { os: [macos-latest, ubuntu-latest] } }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 6
+    steps:
+      - shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/ohne"; printf '#!/bin/sh\nexit 1\n' > "$RUNNER_TEMP/ohne/node"; chmod +x "$RUNNER_TEMP/ohne/node"
+          da() { for i in $(seq 90); do curl -fs http://127.0.0.1:8377/lager/da && return 0; sleep 1; done; return 1; }
+          (PATH="$RUNNER_TEMP/ohne:$PATH" sh -c 'curl -fsSL https://hannespix.github.io/hausblick/start.sh | sh' > log.txt 2>&1 &)
+          da || { cat log.txt; exit 1; }; cat log.txt; ls -la ~/Hausblick ~/Hausblick/node
+          pkill -f programm/mcp/bruecke.mjs; sleep 1
+          (PATH="$RUNNER_TEMP/ohne:$PATH" ~/Hausblick/Hausblick\ starten.* > log2.txt 2>&1 &)
+          da || { cat log2.txt; exit 1; }
+          curl -fs -X POST -H 'Origin: http://127.0.0.1:8377' -d '{"p":"hv/bestand","d":{"name":"Test"}}' http://127.0.0.1:8377/lager/setze; cat ~/Hausblick/daten/bestand.json
