@@ -8,9 +8,13 @@ services:
     init: true
     ports:
       - "8377:8377"
+      # Portal für Mietparteien und Eigentümer: das # vor der nächsten Zeile entfernen
+      # - "8380:8380"
     environment:
       TZ: Europe/Berlin
       HOME: /hausblick
+      # Portal einschalten: das # vor der nächsten Zeile entfernen
+      # HAUSBLICK_PORTAL: "8380"
       # Nur falls KI-Programme per MCP zugreifen sollen: die eigene https-Adresse
       # HAUSBLICK_ADRESSE: https://hausblick.example
     volumes:

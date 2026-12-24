@@ -55,15 +55,22 @@ function anteilMonat(v, ym) { // bewohnter Anteil des Monats
 }
 function soll(v, ym) {
   const q = anteilMonat(v, ym), m = miete(v, ym);
-  const kalt = r2(m.kalt * q), bk = r2(m.bk * q), hk = r2(m.hk * q);
-  return { kalt, bk, hk, ges: r2(kalt + bk + hk) };
+  const kalt = r2(m.kalt * q), bk = r2((+m.bk || 0) * q), hk = r2((+m.hk || 0) * q);
+  if (!v.minderungen?.length && !+v.ust) return { kalt, bk, hk, ges: r2(kalt + bk + hk) };
+  const minderung = minderungMonat(v, ym), netto = r2(kalt + bk + hk - minderung), ust = r2(netto * (+v.ust || 0) / 100); // Minderung von der Bruttomiete, Umsatzsteuer nur bei Gewerbe
+  return { kalt, bk, hk, ...(minderung ? { minderung } : {}), ...(ust ? { ust } : {}), ges: r2(netto + ust) };
+}
+function minderungMonat(v, ym) { // § 536 BGB: Prozentsatz der Bruttomiete, nach Tagen
+  const m = miete(v, ym), voll = (+m.kalt || 0) + (+m.bk || 0) + (+m.hk || 0), T = monTage(ym); let s = 0;
+  for (const x of v.minderungen || []) { let a = ym + '-01', e = monEnde(ym); if (x.von > a) a = x.von; if (v.beginn > a) a = v.beginn; if (x.bis && x.bis < e) e = x.bis; if (v.ende && v.ende < e) e = v.ende; if (a <= e) s += voll * Math.min(100, +x.prozent || 0) / 100 * (tage(a, e) + 1) / T; }
+  return r2(Math.min(s, voll * anteilMonat(v, ym)));
 }
 const aktiv = (v, tag) => v.beginn <= tag && (!v.ende || v.ende >= tag);
 // Zahlungen je Vertrag und fertige Konten merken, damit große Bestände schnell bleiben. Gilt, solange dieselbe Liste unverändert ist
 const kartei = new WeakMap(), nachVertrag = z => { let k = kartei.get(z); if (!k || k.n !== z.length) { k = { n: z.length, l: new Map(), fertig: new WeakMap() }; for (const x of z) { const a = k.l.get(x.vertrag); a ? a.push(x) : k.l.set(x.vertrag, [x]); } kartei.set(z, k); } return k; };
 const zahlungenVon = (z, id) => nachVertrag(z).l.get(id) || [];
 function konto(v, zahlungen, stand) {
-  const m = nachVertrag(zahlungen).fertig, merkmal = [stand, v.mieten, v.posten, v.beginn, v.ende, v.kontoAb, v.anfangssaldo, v.staffel, v.kalt, v.bk, v.hk]; let l = m.get(v); if (!l) m.set(v, l = []);
+  const m = nachVertrag(zahlungen).fertig, merkmal = [stand, v.mieten, v.posten, v.beginn, v.ende, v.kontoAb, v.anfangssaldo, v.minderungen, v.ust, v.kalt, v.bk, v.hk]; let l = m.get(v); if (!l) m.set(v, l = []);
   const da = l.find(x => x.merkmal.every((y, i) => y === merkmal[i])); if (da) return da.k; const k = rechneKonto(v, zahlungen, stand); l.unshift({ merkmal, k }); if (l.length > 16) l.pop(); return k;
 }
 function rechneKonto(v, zahlungen, stand) { // Zahlungen werden der ältesten offenen Forderung zugerechnet
@@ -103,12 +110,16 @@ function kuendigungsreif(k) {
 const STUFEN = [[12, 0], [17, 10], [22, 20], [27, 30], [32, 40], [37, 50], [42, 60], [47, 70], [52, 80], [Infinity, 95]];
 const co2Stufe = kgm2 => { const i = STUFEN.findIndex(s => kgm2 < s[0]); return { stufe: i + 1, vermieter: STUFEN[i][1] }; };
 const GRAD = [170, 150, 130, 80, 40, 40 / 3, 40 / 3, 40 / 3, 30, 80, 120, 160]; // Gradtagszahlen in Promille
-function zeitanteile(v, jahr) { // Anteil am Jahr nach Tagen und nach Gradtagen
+// Abrechnungsjahr: meist Kalenderjahr, sonst beginnt es im Monat o.abrAb des Jahres
+const abrMonate = (jahr, ab = 1) => Array.from({ length: 12 }, (_, i) => plusMon(jahr + '-' + pad(+ab || 1), i));
+const abrZeitraum = (o, jahr) => { const l = abrMonate(jahr, o?.abrAb); return { von: l[0] + '-01', bis: monEnde(l[11]) }; };
+function zeitanteile(v, jahr, ab = 1) { // Anteil am Jahr nach Tagen und nach Gradtagen
   let t = 0, g = 0;
-  for (let m = 1; m <= 12; m++) { const ym = jahr + '-' + pad(m), q = anteilMonat(v, ym); t += q * monTage(ym); g += q * GRAD[m - 1] / 1000; }
-  return { tag: t / (jahr % 4 === 0 && (jahr % 100 || jahr % 400 === 0) ? 366 : 365), grad: g };
+  let n = 0; for (const ym of abrMonate(jahr, ab)) { const q = anteilMonat(v, ym); n += monTage(ym); t += q * monTage(ym); g += q * GRAD[+ym.slice(5) - 1] / 1000; }
+  return { tag: t / n, grad: g };
 }
 const SCHLUESSEL = { flaeche: 'Wohnfläche', personen: 'Personen', einheit: 'Wohneinheiten', wasser: 'Wasserzähler', heizung: 'HeizkostenV', warmwasser: 'HeizkostenV', mea: 'Miteigentum', nicht: 'nicht umlagefähig' };
+const eigenerSchluessel = (D, s) => String(s || '').startsWith('k:') ? (D.schluessel || []).find(x => x.id === s.slice(2)) : null, schluesselName = (D, s) => SCHLUESSEL[s] || eigenerSchluessel(D, s)?.name || 'Fläche';
 function abrechnung(D, objektId, jahr) {
   const o = D.objekte.find(x => x.id === objektId), eh = D.einheiten.filter(e => e.objekt === objektId);
   const vs = D.vertraege.filter(v => v.art !== 'hausgeld' && eh.some(e => e.id === v.einheit));
@@ -116,7 +127,7 @@ function abrechnung(D, objektId, jahr) {
   const flaeche = summe(eh, e => +e.flaeche) || 1, q = (o.verbrauchsanteil || 70) / 100;
   const parteien = [];
   for (const e of eh) {
-    const m = vs.filter(v => v.einheit === e.id).map(v => ({ v, e, ...zeitanteile(v, +jahr), pers: +v.personen || 1 })).filter(p => p.tag > 0);
+    const m = vs.filter(v => v.einheit === e.id).map(v => ({ v, e, ...zeitanteile(v, +jahr, o.abrAb), pers: +v.personen || 1 })).filter(p => p.tag > 0);
     const rt = 1 - summe(m, p => p.tag), rg = 1 - summe(m, p => p.grad);
     parteien.push(...m); if (rt > 1e-6) parteien.push({ v: null, e, tag: rt, grad: rg, pers: 1 }); // Leerstand trägt die Vermieterseite
   }
@@ -124,21 +135,25 @@ function abrechnung(D, objektId, jahr) {
   const persTage = summe(parteien, p => p.pers * p.tag), meaSum = summe(eh, e => +e.mea || 0);
   const vsum = {}; for (const a of ['heizung', 'warmwasser', 'wasser']) vsum[a] = summe(eh, e => stand(e, a));
   const hinweise = eh.filter(e => !(+e.flaeche > 0)).map(e => 'Für ' + e.name + ' fehlt die Wohnfläche. Ohne sie stimmt die Verteilung nicht.'), kein = new Set();
+  // Zwischenablesung beim Mieterwechsel: Liegen Zählerstände zu jedem Wechsel vor, zählt der gemessene Verbrauch
+  const zr = abrZeitraum(o, +jahr), mess = {}, geteilt = (p, art) => { const k = p.e.id + art; if (!(k in mess)) { const l = parteien.filter(x => x.e === p.e), alle = l.filter(x => x.v), z = []; mess[k] = null; if (l.length > 1 && api.zaehlerZwischen) { let ok = true, belegt = 0; for (const x of alle) { const w = api.zaehlerZwischen(D, p.e.id, art, x.v.beginn > zr.von ? x.v.beginn : zr.von, x.v.ende && x.v.ende < zr.bis ? x.v.ende : zr.bis); if (w == null) ok = false; else belegt += w; z.push([x, w]); } const ges = api.zaehlerZwischen(D, p.e.id, art, zr.von, zr.bis); if (ok && ges > 0) { const leer = l.find(x => !x.v); if (leer) z.push([leer, Math.max(0, ges - belegt)]); const s = summe(z, x => x[1]); if (s) mess[k] = new Map(z.map(([x, w]) => [x, w / s])); } } } return mess[k]?.get(p); };
   const quote = (p, s) => {
+    const ek = eigenerSchluessel(D, s); if (ek) { const g = summe(eh, e => +ek.anteile?.[e.id] || 0); if (!g) { const t = 'Der Schlüssel „' + ek.name + '“ hat noch keine Anteile. Diese Kosten sind nicht verteilt.'; if (!hinweise.includes(t)) hinweise.push(t); return 0; } return (+ek.anteile?.[p.e.id] || 0) / g * p.tag; }
     const f = (+p.e.flaeche || 0) / flaeche;
     if (s === 'personen') return p.pers * p.tag / persTage;
     if (s === 'einheit') return p.tag / eh.length;
     if (s === 'mea') return meaSum ? p.e.mea / meaSum * p.tag : f * p.tag;
-    if (s === 'wasser') { if (!vsum.wasser) { kein.add('Wasser'); return f * p.tag; } return stand(p.e, 'wasser') / vsum.wasser * p.tag; }
+    if (s === 'wasser') { if (!vsum.wasser) { kein.add('Wasser'); return f * p.tag; } return stand(p.e, 'wasser') / vsum.wasser * (geteilt(p, 'wasser') ?? p.tag); }
     if (s === 'heizung' || s === 'warmwasser') {
       const z = s === 'heizung' ? p.grad : p.tag;
       if (!vsum[s]) { kein.add(s === 'heizung' ? 'Heizung' : 'Warmwasser'); return f * z; }
-      return (1 - q) * f * z + q * stand(p.e, s) / vsum[s] * z;
+      return (1 - q) * f * z + q * stand(p.e, s) / vsum[s] * (geteilt(p, s) ?? z);
     }
     return f * p.tag;
   };
   const n1 = x => x.toLocaleString('de-DE', { maximumFractionDigits: 1 });
   const basis = (p, s) => { // Schlüssel mit Gesamtwert und eigenem Wert, wie ihn die Abrechnung nennen muss
+    const ek = eigenerSchluessel(D, s); if (ek) return ek.name + ': ' + n1(+ek.anteile?.[p.e.id] || 0) + ' von ' + n1(summe(eh, e => +ek.anteile?.[e.id] || 0));
     const fl = n1(+p.e.flaeche) + ' von ' + n1(flaeche) + ' m²';
     if (s === 'personen') return n1(p.pers * p.tag) + ' von ' + n1(persTage) + ' Personen (Jahresmittel)';
     if (s === 'einheit') return '1 von ' + eh.length + ' Einheiten';
@@ -155,18 +170,18 @@ function abrechnung(D, objektId, jahr) {
     p.summe = r2(summe(p.zeilen, z => z.anteil) - p.co2ab);
     if (p.v) {
       const kt = konto(p.v, D.zahlungen, D.stand || iso(new Date())); let vz = 0, sollVz = 0, mon = 0;
-      for (let m = 1; m <= 12; m++) {
-        const ym = jahr + '-' + pad(m), s = soll(p.v, ym); if (!s.ges) continue; mon += anteilMonat(p.v, ym);
+      for (const ym of abrMonate(jahr, o.abrAb)) {
+        const s = soll(p.v, ym); if (!s.ges) continue; mon += anteilMonat(p.v, ym);
         const km = kt.monate.find(x => x.ym === ym && !x.posten), b = km ? km.bezahlt / km.soll.ges : 1; // vor Kontobeginn gilt als gezahlt
         sollVz += s.bk + s.hk; vz += (s.bk + s.hk) * b;
       }
-      p.voraus = r2(vz); p.vorausSoll = r2(sollVz); p.ergebnis = r2(p.summe - p.voraus); p.neu = mon ? Math.ceil(p.summe / mon) : 0;
+      p.voraus = r2(vz); p.vorausSoll = r2(sollVz); p.ust = +p.v.ust ? r2(p.summe * p.v.ust / 100) : 0; if (p.ust) p.voraus = r2(p.voraus * (1 + p.v.ust / 100)); p.ergebnis = r2(p.summe + p.ust - p.voraus); p.neu = mon ? Math.ceil(p.summe / mon) : 0;
     }
   }
   for (const a of kein) hinweise.push(a + ': keine Verbräuche für ' + jahr + ' erfasst, ersatzweise nach Fläche verteilt. Bei Heizkosten dürfen Mieter dann um 15 % kürzen (§ 12 HeizkostenV).');
   const m = parteien.filter(p => p.v), l = parteien.filter(p => !p.v);
   return { o, jahr, kosten, flaeche, parteien, mieter: m, leer: r2(summe(l, p => p.summe)), co2, co2Vermieter: r2(summe(parteien, p => p.co2ab)), hinweise,
-    umlage: r2(summe(kosten.filter(k => k.schluessel !== 'nicht'), k => +k.betrag)), nach: r2(summe(m, p => Math.max(0, p.ergebnis))), nachFrist: r2(summe(m.filter(p => p.e.typ !== 'Gewerbe'), p => Math.max(0, p.ergebnis))), gut: r2(-summe(m, p => Math.min(0, p.ergebnis))), frist: (+jahr + 1) + '-12-31' };
+    umlage: r2(summe(kosten.filter(k => k.schluessel !== 'nicht'), k => +k.betrag)), nach: r2(summe(m, p => Math.max(0, p.ergebnis))), nachFrist: r2(summe(m.filter(p => p.e.typ !== 'Gewerbe'), p => Math.max(0, p.ergebnis))), gut: r2(-summe(m, p => Math.min(0, p.ergebnis))), von: zr.von, bis: zr.bis, frist: monEnde(plusMon(zr.bis.slice(0, 7), 12)) };
 }
 
 // ---- Mieterhöhung
@@ -291,6 +306,6 @@ function ics(F) {
   const t = s => String(s).replace(/[\\;,]/g, '\\$&').replace(/\n/g, '\\n'), z = s => s.replace(/-/g, '');
   return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Hausblick//DE', ...F.flatMap((f, i) => ['BEGIN:VEVENT', `UID:${z(f.datum)}-${i}-${norm(f.titel).replace(/\W/g, '').slice(0, 40)}@hausblick`, 'DTSTAMP:' + new Date().toISOString().replace(/[-:]|\.\d+/g, ''), 'DTSTART;VALUE=DATE:' + z(f.datum), 'SUMMARY:' + t(f.titel), 'DESCRIPTION:' + t(f.text || ''), 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + t(f.titel), 'TRIGGER:-P7D', 'END:VALARM', 'END:VEVENT']), 'END:VCALENDAR', ''].join('\r\n');
 }
-const api = { iso, dt, pad, tage, plusTage, plusMon, plusMonTag, monAbst, monEnde, monTage, r2, summe, ostern, feiertag, dritterWerktag, kuendigungsEnde, miete, soll, aktiv, konto, zahlungenVon, BASIS, verzugszins, kuendigungsreif, co2Stufe, zeitanteile, SCHLUESSEL, abrechnung, letzteKalt, indexErhoehung, vergleichsErhoehung, radar, abstimmung, ibanOk, zahl, datum, csv, umsaetze, umsatzKey, regelKey, kategorie, KATEGORIEN, zuordnen, bankalles, bankimport, xmlTeile, xmlWert, sepa, ics, norm };
+const api = { iso, dt, pad, tage, plusTage, plusMon, plusMonTag, monAbst, monEnde, monTage, r2, summe, ostern, feiertag, dritterWerktag, kuendigungsEnde, miete, soll, minderungMonat, abrMonate, abrZeitraum, eigenerSchluessel, schluesselName, aktiv, konto, zahlungenVon, BASIS, verzugszins, kuendigungsreif, co2Stufe, zeitanteile, SCHLUESSEL, abrechnung, letzteKalt, indexErhoehung, vergleichsErhoehung, radar, abstimmung, ibanOk, zahl, datum, csv, umsaetze, umsatzKey, regelKey, kategorie, KATEGORIEN, zuordnen, bankalles, bankimport, xmlTeile, xmlWert, sepa, ics, norm };
 if (typeof module !== 'undefined') module.exports = api; else root.HV = api;
 })(this);

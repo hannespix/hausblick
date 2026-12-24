@@ -10,7 +10,7 @@ function verteile(betrag, gewichte) {
 const jahrDoc = (D, o, J) => D.wegjahre.find(x => x.objekt === o && +x.jahr === +J);
 function anteile(D, o, J, betrag, s, eh) {
   const w = (e, art) => +(D.verbrauch.find(z => z.einheit === e.id && +z.jahr === +J)?.[art]) || 0, g = f => verteile(betrag, eh.map(f));
-  if (s === 'flaeche') return g(e => +e.flaeche || 0); if (s === 'einheit') return g(() => 1);
+  const ek = H.eigenerSchluessel(D, s); if (ek) return g(e => +ek.anteile?.[e.id] || 0); if (s === 'flaeche') return g(e => +e.flaeche || 0); if (s === 'einheit') return g(() => 1);
   if (s === 'personen') return g(e => +D.vertraege.find(v => v.einheit === e.id && !v.ende)?.personen || 1);
   if (['heizung', 'warmwasser', 'wasser'].includes(s) && summe(eh, e => w(e, s))) { if (s === 'wasser') return g(e => w(e, s)); const q = (+o.verbrauchsanteil || 70) / 100, v = r2(betrag * q), a = verteile(v, eh.map(e => w(e, s))), b = verteile(r2(betrag - v), eh.map(e => +e.flaeche || 0)); return a.map((x, i) => r2(x + b[i])); }
   return g(e => +e.mea || 0);
